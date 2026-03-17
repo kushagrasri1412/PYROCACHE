@@ -1,0 +1,34 @@
+version: "3.9"
+
+services:
+  pyrocache:
+    build: .
+    container_name: pyrocache-server
+    ports:
+      - "6380:6380"
+    volumes:
+      - pyrocache-data:/app/data
+    environment:
+      - PYROCACHE_HOST=0.0.0.0
+      - PYROCACHE_PORT=6380
+      - PYROCACHE_AOF_PATH=/app/data/pyrocache.aof
+      - PYROCACHE_MAX_KEYS=10000
+    restart: unless-stopped
+
+  webapp:
+    build:
+      context: .
+      dockerfile: Dockerfile.webapp
+    container_name: pyrocache-webapp
+    ports:
+      - "8000:8000"
+    environment:
+      - PYROCACHE_HOST=pyrocache
+      - PYROCACHE_PORT=6380
+      - APIFY_API_TOKEN=${APIFY_API_TOKEN:-}
+    depends_on:
+      - pyrocache
+    restart: unless-stopped
+
+volumes:
+  pyrocache-data:
